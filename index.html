@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0a7cff" />
+  <title>Catálogo de Peças de Ténis</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #121621;
+      --muted: #9aa3af;
+      --text: #e6e8ec;
+      --accent: #0a7cff;
+      --accent-2: #00d4ff;
+      --border: #1f2533;
+      --shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #0b0d12 0%, #0d1220 100%);
+      color: var(--text);
+      font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11,13,18,0.7);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; letter-spacing: 0.3px;
+    }
+    /* logo removida */
+    .search {
+      flex: 1; display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .search input {
+      flex: 1; background: transparent; border: 0; outline: 0; color: var(--text);
+      font-size: 15px;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 12px auto 80px;
+      padding: 0 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 480px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 760px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .card {
+      position: relative; overflow: hidden;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #121621 0%, #0f1420 100%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .card:active { transform: scale(0.98); }
+
+    .card-media {
+      position: relative;
+      width: 100%; aspect-ratio: 1/1;
+      background: #0f1420;
+    }
+    .card-media img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .card-badge {
+      position: absolute; top: 8px; left: 8px;
+      font-size: 11px; font-weight: 700;
+      padding: 4px 8px; border-radius: 999px;
+      color: #08111e;
+      background: linear-gradient(135deg, #00d4ff, #0a7cff);
+      box-shadow: 0 4px 12px rgba(10,124,255,0.35);
+    }
+
+    .card-body { padding: 10px; display: grid; gap: 6px; }
+    .title { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .price { font-size: 13px; color: #a6ffb0; font-weight: 700; }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; display: grid; place-items: center; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+    }
+    .modal-content {
+      position: relative;
+      width: min(100vw, 920px);
+      height: 100dvh;
+      background: linear-gradient(180deg, #0b0f19 0%, #0c111e 100%);
+      border-top-left-radius: 16px; border-top-right-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      overflow: hidden;
+      animation: slideUp .2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(12px); opacity: .8; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-close {
+      position: absolute; top: 10px; right: 10px;
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--text);
+      font-size: 20px; line-height: 1; cursor: pointer;
+    }
+
+    .modal-header { padding: 14px 14px 0 14px; display: flex; align-items: baseline; gap: 10px; }
+    .modal-header h2 { margin: 0; font-size: 18px; }
+    .modal-header .m-price { color: #a6ffb0; font-weight: 800; }
+    .modal-desc { padding: 6px 14px 10px 14px; color: var(--muted); font-size: 13px; }
+
+    .viewer {
+      position: relative; margin: 8px 10px; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0e1422;
+    }
+    .stage { position: relative; width: 100%; aspect-ratio: 1/1; background: #0a0f1a; }
+    .stage img, .stage video { width: 100%; height: 100%; object-fit: cover; display: block; background: #0a0f1a; }
+
+    .nav-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(11,13,18,0.5);
+      color: var(--text); font-size: 20px; cursor: pointer;
+    }
+    .nav-btn.left { left: 10px; }
+    .nav-btn.right { right: 10px; }
+    .nav-btn:disabled { opacity: .5; }
+
+    .thumbs {
+      display: flex; gap: 8px; padding: 10px; overflow-x: auto;
+      background: linear-gradient(180deg, #0e1422 0%, #0b0f19 100%);
+      border-top: 1px solid var(--border);
+    }
+    .thumb {
+      flex: 0 0 auto; width: 64px; height: 64px; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); cursor: pointer; position: relative;
+      background: #0a0f1a;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb.active { outline: 2px solid var(--accent); }
+
+    .controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px 14px 14px;
+    }
+    .btn {
+      border: 1px solid var(--border); color: var(--text);
+      background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+      border-radius: 12px; padding: 10px 14px; font-weight: 700; letter-spacing: 0.2px;
+    }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #08111e; box-shadow: 0 4px 16px rgba(10,124,255,0.35); border: 0; }
+
+    footer.note { max-width: 920px; margin: 0 auto; padding: 12px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="brand" aria-label="Catálogo de Peças de Ténis">
+        <span>Catálogo</span>
+      </div>
+      <label class="search" aria-label="Pesquisar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="#9aa3af" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="Pesquisar peça..." autocomplete="off" />
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" id="catalogGrid" aria-live="polite"></section>
+  </main>
+
+  <div id="itemModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Fechar" data-close>&times;</button>
+      <div class="modal-header">
+        <h2 id="modalTitle">Peça</h2>
+        <span class="m-price" id="modalPrice"></span>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+
+      <div class="viewer">
+        <div class="stage" id="stage"></div>
+        <button class="nav-btn left" id="prevBtn" aria-label="Anterior">&#10094;</button>
+        <button class="nav-btn right" id="nextBtn" aria-label="Seguinte">&#10095;</button>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="toggleMediaBtn">Ver vídeo</button>
+        <button class="btn primary" id="whatsappBtn">Pedir pelo WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="note">
+    <!--
+      Instruções:
+      1) Organize por peça: assets/items/<id>/images e assets/items/<id>/video (crie estas pastas).
+      2) Atualize a lista de peças no array "catalogo" no script abaixo (imagens: ["assets/items/<id>/images/1.jpg", ...] e video: "assets/items/<id>/video/main.mp4").
+      3) Abra este ficheiro no telemóvel (enviando por WhatsApp/Email ou hospedando). O layout é mobile-first.
+    -->
+  </footer>
+
+  <script>
+    // Placeholder local para erros de imagem (SVG inline)
+    const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'>
+        <defs>
+          <linearGradient id='g' x1='0' x2='1' y1='0' y2='1'>
+            <stop offset='0%' stop-color='#0f172a'/>
+            <stop offset='100%' stop-color='#1f2937'/>
+          </linearGradient>
+        </defs>
+        <rect fill='url(#g)' width='100%' height='100%'/>
+        <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#9aa3af' font-size='22' font-family='system-ui,Segoe UI,Roboto'>Imagem indisponível</text>
+      </svg>
+    `);
+
+    // Dados do catálogo (exemplos). Substitua caminhos por ficheiros reais em assets/img e assets/video
+    const catalogo = [
+      {
+        id: 'p1',
+        nome: 'Timberland',
+        preco: '€100,00',
+        descricao: 'As botas Timberland aoferecem um desempenho inesgotável à prova de água com isolamento PrimaLoft de 400 gramas, colarinho acolchoado e sola de borracha para uma tração ótima. Um produto durável e confortável, ideal para qualquer aventura. Não fiques sem elas',
+        imagens: [
+          'items/1.png',
+          'items/2.png',
+          'items/3.png'
+        ],
+        video: 'items/tim.mp4',
+        destaque: true
+      },
+      {
+        id: 'p2',
+        nome: 'Air Jordan 4',
+        preco: '€110,00',
+        descricao: 'Com um design inspirado no basquete, o Air Jordan 4 Retro combina estética contemporânea com um toque retrô. Apresentado aqui em uma combinação de cores branca, preta e cinza, ele possui detalhes em mesh e o amortecimento Air característico da marca na sola.',
+        imagens: [
+          'items/j1.png',
+          'items/j2.png'
+        ],
+        video: 'items/j4.mp4'
+      },
+      {
+        id: 'p3',
+        nome: 'Nike Air Max TL 2.5 Comme des Garcons Homme Plus White',
+        preco: '€95,00',
+        descricao: 'Este Air Max TL é. 5 Comme des Garçons branco , nascido da colaboração entre Nike e a Comme des Garçons, apresenta um design elegante que atrai a atenção com sua estética minimalista e sofisticada. O branco total traz um toque de frescor e clareza, acentuando os detalhes sutis e as linhas inovadoras da silhueta.',
+        imagens: [
+          'items/n1.png',
+          'items/n2.png'
+        ],
+        video: 'items/n3.mp4'
+      },
+      {
+        id: 'p4',
+        nome: 'New Balance 9060',
+        preco: '€90,00',
+        descricao: 'As 9060 são uma nova expressão do estilo requintado e do design líder de inovação da série clássica das 99X. As 9060 reinterpretam elementos familiares das 99X, com uma sensibilidade renovada, inspirada na estética orgulhosa futurista e visivelmente tecnológica dos anos 2000. As barras estabilizadoras, retiradas das 990, são expandidas e utilizadas ao longo de toda a parte superior, para uma sensação de movimento visível, e as linhas onduladas e as proporções em escala aumentada, numa entressola com câmaras esculpidas, colocam uma ênfase exagerada nas familiares plataformas de amortecimento ABZORB e SBS.',
+        imagens: [
+          'items/nw1.png',
+          'items/nw2.png'
+        ],
+        video: 'items/nw1.mp4'
+      }
+    ];
+
+    const qs = (s, el = document) => el.querySelector(s);
+    const qsa = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+    const grid = qs('#catalogGrid');
+    const searchInput = qs('#searchInput');
+
+    // Render cards
+    function renderGrid(items) {
+      grid.innerHTML = '';
+      if (!items.length) {
+        grid.innerHTML = `<p style="grid-column: 1/-1; color: var(--muted);">Sem resultados.</p>`;
+        return;
+      }
+      for (const item of items) {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Abrir ${item.nome}`);
+
+        const media = document.createElement('div');
+        media.className = 'card-media';
+        const img = document.createElement('img');
+        img.src = (item.imagens && item.imagens[0]) || '';
+        img.alt = item.nome;
+        img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER_IMG; };
+        media.appendChild(img);
+
+        if (item.destaque) {
+          const badge = document.createElement('span');
+          badge.className = 'card-badge';
+          badge.textContent = 'Destaque';
+          media.appendChild(badge);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        const t = document.createElement('div');
+        t.className = 'title';
+        t.textContent = item.nome;
+        const s = document.createElement('div');
+        s.className = 'subtitle';
+        s.textContent = item.descricao;
+        const p = document.createElement('div');
+        p.className = 'price';
+        p.textContent = item.preco || '';
+        body.appendChild(t); body.appendChild(s); body.appendChild(p);
+
+        card.appendChild(media); card.appendChild(body);
+        card.addEventListener('click', () => openModal(item));
+        card.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openModal(item); } });
+        grid.appendChild(card);
+      }
+    }
+
+    // Pesquisa simples
+    function filterItems() {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = catalogo.filter(x =>
+        x.nome.toLowerCase().includes(term) ||
+        (x.descricao || '').toLowerCase().includes(term)
+      );
+      renderGrid(filtered);
+    }
+
+    searchInput.addEventListener('input', filterItems);
+
+    // Modal & Viewer
+    const modal = qs('#itemModal');
+    const stage = qs('#stage');
+    const thumbs = qs('#thumbs');
+    const prevBtn = qs('#prevBtn');
+    const nextBtn = qs('#nextBtn');
+    const toggleMediaBtn = qs('#toggleMediaBtn');
+    const whatsappBtn = qs('#whatsappBtn');
+
+    const mTitle = qs('#modalTitle');
+    const mPrice = qs('#modalPrice');
+    const mDesc = qs('#modalDesc');
+
+    let current = null; // peça atual
+    let currentIndex = 0; // índice da imagem
+    let showingVideo = false;
+
+    function openModal(item) {
+      current = item;
+      currentIndex = 0;
+      showingVideo = false;
+
+      mTitle.textContent = item.nome;
+      mPrice.textContent = item.preco || '';
+      mDesc.textContent = item.descricao || '';
+
+      buildThumbs();
+      renderStage();
+      updateNavButtons();
+
+      toggleMediaBtn.textContent = 'Ver vídeo';
+      whatsappBtn.onclick = () => {
+        const msg = encodeURIComponent(`Olá! Gostava de pedir a peça: ${item.nome}${item.preco ? ' ('+item.preco+')' : ''}.`);
+        window.open(`https://wa.me/?text=${msg}`, '_blank');
+      };
+
+      modal.classList.remove('hidden');
+      modal.setAttribute('aria-hidden', 'false');
+      // Focus no botão fechar por acessibilidade
+      const closeBtn = modal.querySelector('[data-close]');
+      closeBtn && closeBtn.focus();
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.setAttribute('aria-hidden', 'true');
+      stage.innerHTML = '';
+      thumbs.innerHTML = '';
+      current = null;
+      currentIndex = 0;
+      showingVideo = false;
+    }
+
+    // Construir miniaturas (apenas fotos). Vídeo é alternado pelo botão.
+    function buildThumbs() {
+      thumbs.innerHTML = '';
+      const imgs = (current && current.imagens) ? current.imagens : [];
+      imgs.forEach((src, i) => {
+        const th = document.createElement('button');
+        th.className = 'thumb' + (i === currentIndex && !showingVideo ? ' active' : '');
+        th.setAttribute('aria-label', `Foto ${i+1}`);
+        const im = document.createElement('img');
+        im.src = src; im.alt = `${current.nome} miniatura ${i+1}`;
+        im.onerror = () => { im.onerror = null; im.src = PLACEHOLDER_IMG; };
+        th.appendChild(im);
+        th.addEventListener('click', () => { showingVideo = false; currentIndex = i; renderStage(); highlightActiveThumb(); updateNavButtons(); toggleMediaBtn.textContent = 'Ver vídeo'; });
+        thumbs.appendChild(th);
+      });
+    }
+
+    function highlightActiveThumb() {
+      const all = qsa('.thumb', thumbs);
+      all.forEach((el, i) => el.classList.toggle('active', !showingVideo && i === currentIndex));
+    }
+
+    function renderStage() {
+      stage.innerHTML = '';
+      if (!current) return;
+
+      if (showingVideo && current.video) {
+        const video = document.createElement('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.src = current.video;
+        stage.appendChild(video);
+      } else {
+        const imgs = current.imagens || [];
+        const src = imgs[currentIndex] || '';
+        const im = document.createElement('img');
+        im.src = src; im.alt = `${current.nome} foto ${currentIndex+1}`;
+        im.onerror = () => { im.onerror = null; im.src = PLACEHOLDER_IMG; };
+        stage.appendChild(im);
+      }
+      highlightActiveThumb();
+    }
+
+    function updateNavButtons() {
+      const count = (current && current.imagens) ? current.imagens.length : 0;
+      const showNav = !showingVideo && count > 1;
+      prevBtn.style.display = showNav ? 'block' : 'none';
+      nextBtn.style.display = showNav ? 'block' : 'none';
+    }
+
+    prevBtn.addEventListener('click', () => {
+      const count = (current && current.imagens) ? current.imagens.length : 0;
+      if (!count) return;
+      currentIndex = (currentIndex - 1 + count) % count;
+      renderStage();
+      updateNavButtons();
+    });
+    nextBtn.addEventListener('click', () => {
+      const count = (current && current.imagens) ? current.imagens.length : 0;
+      if (!count) return;
+      currentIndex = (currentIndex + 1) % count;
+      renderStage();
+      updateNavButtons();
+    });
+
+    // Swipe para navegação
+    let touchStartX = 0; let touchEndX = 0;
+    stage.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+    stage.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const dx = touchEndX - touchStartX;
+      if (Math.abs(dx) > 40 && !showingVideo) {
+        if (dx < 0) nextBtn.click(); else prevBtn.click();
+      }
+    }, {passive: true});
+
+    // Alternar vídeo/fotos
+    toggleMediaBtn.addEventListener('click', () => {
+      if (!current) return;
+      const hasVideo = Boolean(current.video);
+      const hasImgs = Array.isArray(current.imagens) && current.imagens.length > 0;
+      if (!hasVideo && !hasImgs) return;
+
+      showingVideo = !showingVideo && hasVideo ? true : false;
+      toggleMediaBtn.textContent = showingVideo ? 'Ver fotos' : 'Ver vídeo';
+      renderStage();
+      updateNavButtons();
+    });
+
+    // Fechar modal
+    qsa('[data-close]').forEach(btn => btn.addEventListener('click', closeModal));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    // Clique fora fecha
+    qs('.modal-backdrop').addEventListener('click', closeModal);
+
+    // Inicialização
+    renderGrid(catalogo);
+
+  </script>
+</body>
+</html>
